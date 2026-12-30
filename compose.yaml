@@ -1,0 +1,254 @@
+# Production stack for Coolify ("Docker Compose" build pack).
+# Images are built by GitHub Actions and pulled from GHCR; nothing is built on the server.
+# No "ports:" on purpose: only services that get a domain in Coolify are reachable from outside.
+#
+# All images live in one GHCR package and differ by tag, for example
+#   ghcr.io/<owner>/gozivora-demo:api
+
+services:
+  # ---------------------------------------------------------------- data
+  gz-postgres:
+    image: ${IMAGE:?}:postgres
+    environment:
+      POSTGRES_DB: gozivora
+      POSTGRES_USER: gozivora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      KEYCLOAK_DB: keycloak
+      KEYCLOAK_DB_USER: keycloak
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      # TCP, not the socket: during first start Postgres runs a temporary socket-only server
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U gozivora -d gozivora"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    mem_limit: 1g
+    restart: unless-stopped
+
+  gz-backup: # daily dump of both databases, one file per weekday
+    image: ${IMAGE:?}:postgres
+    environment:
+      PGHOST: gz-postgres
+      PGUSER: gozivora
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - set -o pipefail; while true; do pg_dumpall | gzip > /backups/new.gz && mv /backups/new.gz /backups/$$(date +%a).sql.gz; sleep 86400; done
+    volumes:
+      - pg_backups:/backups
+    depends_on:
+      gz-postgres:
+        condition: service_healthy
+    mem_limit: 256m
+    restart: unless-stopped
+
+  gz-redis: # cache + live tracking (pub/sub)
+    image: redis:7.4-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?}
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --maxmemory 256mb --maxmemory-policy allkeys-lru --save '' --appendonly no"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 384m
+    restart: unless-stopped
+
+  gz-seaweedfs: # S3 storage -> https://files.DOMAIN
+    image: ${IMAGE:?}:seaweedfs
+    environment:
+      S3_BUCKETS: "store-logos product-images delivery-proof chat-images misc avatars"
+      S3_PUBLIC_BUCKETS: "store-logos product-images avatars"
+      S3_ADMIN_ACCESS_KEY: gz-s3-admin
+      S3_ADMIN_SECRET_KEY: ${S3_ADMIN_SECRET_KEY:?}
+      S3_APP_ACCESS_KEY: gz-api
+      S3_APP_SECRET_KEY: ${S3_APP_SECRET_KEY:?}
+    volumes:
+      - s3_data:/data
+    healthcheck:
+      test: ["CMD", "sh", "/opt/gozivora/healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    stop_grace_period: 30s
+    mem_limit: 768m
+    restart: unless-stopped
+
+  gz-s3-init: # creates the buckets, then exits
+    image: ${IMAGE:?}:s3-init
+    environment:
+      S3_ENDPOINT: http://gz-seaweedfs:8333
+      S3_BUCKETS: "store-logos product-images delivery-proof chat-images misc avatars"
+      S3_ADMIN_ACCESS_KEY: gz-s3-admin
+      S3_ADMIN_SECRET_KEY: ${S3_ADMIN_SECRET_KEY:?}
+      S3_CORS_ORIGINS: https://${DOMAIN:?},https://rider.${DOMAIN:?},https://seller.${DOMAIN:?},https://admin.${DOMAIN:?}
+    depends_on:
+      gz-seaweedfs:
+        condition: service_healthy
+    restart: "no" # a finished job, not a failed container
+
+  # ---------------------------------------------------------------- login
+  gz-keycloak: # https://auth.DOMAIN
+    image: ${IMAGE:?}:keycloak
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      KC_DB_URL: jdbc:postgresql://gz-postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      KC_HOSTNAME: https://auth.${DOMAIN:?}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true" # the API reads the keys over the private network
+      KC_HTTP_ENABLED: "true" # HTTPS ends at the Coolify proxy
+      KC_PROXY_HEADERS: xforwarded
+      # Values below are written into the realm on the FIRST start only.
+      # Later changes: Keycloak admin console > realm gozivora.
+      APP_CUSTOMER_URL: https://${DOMAIN:?}
+      APP_RIDER_URL: https://rider.${DOMAIN:?}
+      APP_SELLER_URL: https://seller.${DOMAIN:?}
+      APP_ADMIN_URL: https://admin.${DOMAIN:?}
+      DEMO_USERS_PASSWORD: ${DEMO_USERS_PASSWORD:?}
+      SMTP_HOST: ${SMTP_HOST:-gz-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: no-reply@${DOMAIN:?}
+      SMTP_REPLY_TO: support@${DOMAIN:?}
+    depends_on:
+      gz-postgres:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl: plain HTTP over bash to the management port
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r status <&3 && [[ $$status == *' 200 '* ]]"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    mem_limit: 1280m
+    restart: unless-stopped
+
+  gz-mailpit: # catches all e-mail of the demo -> https://mailpit.DOMAIN (login: admin)
+    image: axllent/mailpit:v1.31.2
+    environment:
+      MP_UI_AUTH: admin:${MAILPIT_PASSWORD:?}
+      MP_MAX_MESSAGES: "500"
+    mem_limit: 128m
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- maps (private)
+  gz-photon:
+    image: ${IMAGE:?}:photon
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:2322/api?q=a&limit=1"]
+      interval: 30s
+      timeout: 5s
+      retries: 6
+      start_period: 2m
+    mem_limit: 1536m
+    restart: unless-stopped
+
+  gz-graphhopper:
+    image: ${IMAGE:?}:graphhopper
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8989/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 6
+      start_period: 2m
+    mem_limit: 1g
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- backend
+  gz-api: # https://api.DOMAIN
+    image: ${IMAGE:?}:api
+    environment:
+      DB_URL: jdbc:postgresql://gz-postgres:5432/gozivora
+      DB_USER: gozivora
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?}
+      REDIS_HOST: gz-redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+      KEYCLOAK_ISSUER_URI: https://auth.${DOMAIN:?}/realms/gozivora
+      KEYCLOAK_JWK_SET_URI: http://gz-keycloak:8080/realms/gozivora/protocol/openid-connect/certs
+      PHOTON_URL: http://gz-photon:2322
+      GRAPHHOPPER_URL: http://gz-graphhopper:8989
+      S3_ENDPOINT: http://gz-seaweedfs:8333
+      S3_PUBLIC_ENDPOINT: https://files.${DOMAIN:?}
+      S3_ACCESS_KEY: gz-api
+      S3_SECRET_KEY: ${S3_APP_SECRET_KEY:?}
+      CORS_ORIGINS: https://${DOMAIN:?},https://rider.${DOMAIN:?},https://seller.${DOMAIN:?},https://admin.${DOMAIN:?}
+    depends_on:
+      gz-postgres:
+        condition: service_healthy
+      gz-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:9090/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    mem_limit: 1g
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- web apps
+  gz-customer: # https://DOMAIN (server-rendered)
+    image: ${IMAGE:?}:customer
+    environment:
+      PORT: "4000"
+      NG_ALLOWED_HOSTS: ${DOMAIN:?},www.${DOMAIN:?}
+      API_INTERNAL_URL: http://gz-api:8080
+      API_PUBLIC_URL: https://api.${DOMAIN:?}
+    mem_limit: 384m
+    restart: unless-stopped
+
+  gz-seller: # https://seller.DOMAIN (server-rendered)
+    image: ${IMAGE:?}:seller
+    environment:
+      PORT: "4000"
+      NG_ALLOWED_HOSTS: seller.${DOMAIN:?}
+    mem_limit: 384m
+    restart: unless-stopped
+
+  gz-rider: # https://rider.DOMAIN (installable app)
+    image: ${IMAGE:?}:rider
+    mem_limit: 64m
+    restart: unless-stopped
+
+  gz-admin: # https://admin.DOMAIN
+    image: ${IMAGE:?}:admin
+    mem_limit: 64m
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- monitoring
+  gz-prometheus: # private, only Grafana reads it
+    image: ${IMAGE:?}:prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=7d"]
+    volumes:
+      - prometheus_data:/prometheus
+    mem_limit: 512m
+    restart: unless-stopped
+
+  gz-grafana: # https://grafana.DOMAIN (login: admin)
+    image: ${IMAGE:?}:grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
+      GF_SERVER_ROOT_URL: https://grafana.${DOMAIN:?}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    mem_limit: 512m
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  pg_backups:
+  s3_data:
+  prometheus_data:
+  grafana_data:

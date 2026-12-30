@@ -1,0 +1,62 @@
+# Every value can be overridden with an environment variable (see compose.yaml).
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/gozivora}
+    username: ${DB_USER:gozivora}
+    password: ${DB_PASSWORD:gozivora}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update        # demo only: use Flyway once the schema matters
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      password: ${REDIS_PASSWORD:}
+      repositories:
+        enabled: false
+  cache:
+    type: redis
+    cache-names: stores
+    redis:
+      time-to-live: 10m
+      enable-statistics: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8081/realms/gozivora}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8081/realms/gozivora/protocol/openid-connect/certs}
+          audiences: gozivora-api
+  lifecycle:
+    timeout-per-shutdown-phase: 5s   # do not wait for open live-tracking connections
+  servlet:
+    multipart:
+      max-file-size: 5MB
+
+server:
+  forward-headers-strategy: native
+  shutdown: graceful
+
+# Health and metrics live on an internal port that is never routed to the internet.
+management:
+  server:
+    port: 9090
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  cors-origins: ${CORS_ORIGINS:http://localhost:4200,http://localhost:4201,http://localhost:4202,http://localhost:4203}
+  photon-url: ${PHOTON_URL:http://localhost:2322}
+  graphhopper-url: ${GRAPHHOPPER_URL:http://localhost:8989}
+  s3:
+    endpoint: ${S3_ENDPOINT:http://localhost:8333}
+    public-endpoint: ${S3_PUBLIC_ENDPOINT:http://localhost:8333}
+    access-key: ${S3_ACCESS_KEY:gz-api}
+    secret-key: ${S3_SECRET_KEY:change-me}
+    bucket: delivery-proof

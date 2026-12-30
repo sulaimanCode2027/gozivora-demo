@@ -1,0 +1,30 @@
+{
+  "name": "gozivora-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@angular/common": "~22.3.4",
+    "@angular/compiler": "~22.3.4",
+    "@angular/core": "~22.3.4",
+    "@angular/platform-browser": "~22.3.4",
+    "@angular/platform-server": "~22.3.4",
+    "@angular/router": "~22.3.4",
+    "@angular/service-worker": "~22.3.4",
+    "@angular/ssr": "~22.3.2",
+    "express": "^5.1.0",
+    "keycloak-js": "~26.2.5",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/architect": "~0.2203.2",
+    "@angular-devkit/core": "~22.3.2",
+    "@angular/build": "~22.3.2",
+    "@angular/compiler-cli": "~22.3.4",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "nx": "24.2.0",
+    "typescript": "6.0.3"
+  }
+}

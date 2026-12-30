@@ -1,0 +1,6 @@
+# Shell scripts must keep Linux line endings, also when this repo is cloned on Windows
+* text=auto eol=lf
+*.pbf binary
+*.zst binary
+*.woff2 binary
+*.png binary

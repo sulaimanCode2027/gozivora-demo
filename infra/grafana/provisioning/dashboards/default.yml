@@ -1,0 +1,5 @@
+apiVersion: 1
+providers:
+  - name: gozivora
+    options:
+      path: /etc/grafana/provisioning/dashboards

@@ -1,0 +1,64 @@
+# Runs the same stack on your PC: builds the images here and opens ports on localhost.
+#   docker compose -f compose.yaml -f compose.local.yaml --env-file local.env up -d --build
+name: gozivora-local
+
+services:
+  gz-postgres:
+    build: infra/postgres
+  gz-backup:
+    profiles: ["server-only"]
+  gz-seaweedfs:
+    build: infra/seaweedfs
+    ports: ["127.0.0.1:8333:8333"]
+  gz-s3-init:
+    build: infra/s3-init
+    environment:
+      S3_CORS_ORIGINS: &origins http://localhost:4200,http://localhost:4201,http://localhost:4202,http://localhost:4203
+  gz-keycloak:
+    build: infra/keycloak
+    ports: ["127.0.0.1:8081:8080"]
+    environment:
+      KC_HOSTNAME: http://localhost:8081
+      APP_CUSTOMER_URL: http://localhost:4200
+      APP_RIDER_URL: http://localhost:4201
+      APP_SELLER_URL: http://localhost:4202
+      APP_ADMIN_URL: http://localhost:4203
+      SMTP_FROM: no-reply@example.com
+      SMTP_REPLY_TO: support@example.com
+  gz-mailpit:
+    ports: ["127.0.0.1:8025:8025"]
+  gz-photon:
+    build: infra/photon
+  gz-graphhopper:
+    build: infra/graphhopper
+  gz-api:
+    build: api
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      KEYCLOAK_ISSUER_URI: http://localhost:8081/realms/gozivora
+      S3_PUBLIC_ENDPOINT: http://localhost:8333
+      CORS_ORIGINS: *origins
+  gz-customer:
+    build: { context: web, dockerfile: docker/Dockerfile.ssr, args: { APP: customer } }
+    ports: ["127.0.0.1:4200:4000"]
+    environment:
+      NG_ALLOWED_HOSTS: localhost
+      API_PUBLIC_URL: http://localhost:8080
+  gz-rider:
+    build: { context: web, dockerfile: docker/Dockerfile.csr, args: { APP: rider } }
+    ports: ["127.0.0.1:4201:80"]
+  gz-seller:
+    build: { context: web, dockerfile: docker/Dockerfile.ssr, args: { APP: seller } }
+    ports: ["127.0.0.1:4202:4000"]
+    environment:
+      NG_ALLOWED_HOSTS: localhost
+  gz-admin:
+    build: { context: web, dockerfile: docker/Dockerfile.csr, args: { APP: admin } }
+    ports: ["127.0.0.1:4203:80"]
+  gz-prometheus:
+    build: infra/prometheus
+  gz-grafana:
+    build: infra/grafana
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SERVER_ROOT_URL: http://localhost:3000

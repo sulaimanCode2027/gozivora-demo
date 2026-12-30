@@ -1,0 +1,498 @@
+/* =========================================================================
+   GoZivora · Keycloak LOGIN theme  (Keycloak 26.x, parent: keycloak)
+   Overrides the default login styles to match the GoZivora app.
+   Palette: brand #0F3D2E · green #22C55E/#40D870 · orange #FF8A00 · cream #FFF5E6
+   ========================================================================= */
+
+/* ---- Self-hosted fonts (no Google request: faster + GDPR-friendly) ----
+   One family, two scripts: Latin glyphs come from Poppins, Arabic from Cairo.
+   The browser picks per character via unicode-range. Both fonts: SIL OFL 1.1. */
+@font-face { font-family: 'GoZivora'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../fonts/poppins-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'GoZivora'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('../fonts/poppins-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'GoZivora'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url('../fonts/poppins-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'GoZivora'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../fonts/poppins-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'GoZivora'; font-style: normal; font-weight: 800; font-display: swap;
+  src: url('../fonts/poppins-latin-800-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'GoZivora'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../fonts/cairo-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: 'GoZivora'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('../fonts/cairo-arabic-500-normal.woff2') format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: 'GoZivora'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url('../fonts/cairo-arabic-600-normal.woff2') format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: 'GoZivora'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../fonts/cairo-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: 'GoZivora'; font-style: normal; font-weight: 800; font-display: swap;
+  src: url('../fonts/cairo-arabic-800-normal.woff2') format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+
+:root {
+  --gz-brand: #0f3d2e;
+  --gz-brand-2: #12503b;
+  --gz-green: #22c55e;
+  --gz-green-ink: #00893c;
+  --gz-orange: #ff8a00;
+  --gz-orange-dark: #ec7f00;
+  --gz-cream: #fff5e6;
+  --gz-ink: #202939;
+  --gz-muted: #697586;
+  --gz-line: rgba(15, 61, 46, 0.12);
+  --gz-radius: 16px;
+  --gz-radius-lg: 24px;
+}
+
+/* ---- Page background: deep brand green with a subtle radial glow ---- */
+html,
+body,
+.login-pf,
+.login-pf body,
+body.login-pf,
+#kc-container,
+.login-pf-page {
+  background:
+    radial-gradient(1100px 520px at 50% -10%, var(--gz-brand-2) 0%, var(--gz-brand) 55%) no-repeat,
+    var(--gz-brand) !important;
+  font-family: 'GoZivora', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif !important;
+  min-height: 100%;
+}
+
+.login-pf-page {
+  padding-top: 40px;
+}
+
+/* ---- Header / logo (rendered as our wordmark) ---- */
+#kc-header,
+#kc-header-wrapper {
+  color: #fff;
+  padding: 8px 0 20px;
+  text-transform: none;
+}
+
+#kc-header-wrapper {
+  font-size: 0; /* hide realm display name text */
+}
+
+#kc-header-wrapper::before {
+  content: '';
+  display: inline-block;
+  width: 200px;
+  height: 46px;
+  background: url('../img/gozivora-logo.svg') center / contain no-repeat;
+}
+
+/* ---- The card ---- */
+.card-pf,
+.login-pf-page .card-pf {
+  background: #fff !important;
+  border: none !important;
+  border-radius: var(--gz-radius-lg) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28) !important;
+  padding: 34px 30px !important;
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ---- Titles ---- */
+#kc-page-title,
+.pf-c-title,
+#kc-form-login h1 {
+  color: var(--gz-brand) !important;
+  font-weight: 800 !important;
+  font-size: 22px !important;
+  line-height: 1.25 !important;
+  margin: 0 0 6px !important;
+}
+
+#kc-info-message,
+.instruction,
+.subtitle {
+  color: var(--gz-muted) !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+/* ---- Form groups & labels ---- */
+.pf-c-form__group,
+.form-group {
+  margin-bottom: 18px !important;
+}
+
+label,
+.pf-c-form__label,
+.control-label,
+.pf-c-form__label-text {
+  color: var(--gz-brand) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  margin-bottom: 7px !important;
+  display: inline-block;
+}
+
+/* =========================================================================
+   INPUTS with ICON INSIDE
+   Strategy (pure CSS, no template edit required for the base look):
+   We wrap each control area and paint an icon as a background-image on the
+   input, then pad the text so it never overlaps. The FreeMarker template
+   (template.ftl) adds .gz-field wrappers so icons align perfectly; when the
+   template isn't used, the [name=...] selectors below still apply.
+   ========================================================================= */
+
+input[type='text'],
+input[type='password'],
+input[type='email'],
+input[type='number'],
+input[type='tel'],
+.pf-c-form-control {
+  border: 1px solid var(--gz-line) !important;
+  border-radius: var(--gz-radius) !important;
+  padding-block: 13px !important;
+  padding-inline: 44px 14px !important; /* room for icon on the start side (left in LTR, right in RTL) */
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+  height: auto !important;
+  width: 100% !important;
+  background-color: #fff !important;
+  background-repeat: no-repeat !important;
+  background-position: 14px center !important;
+  background-size: 18px 18px !important;
+  color: var(--gz-ink) !important;
+  font-family: inherit !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+/* Username / email icon (envelope-ish user glyph) */
+input#username,
+input[name='username'],
+input[type='email'],
+input#email,
+input[name='email'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23697586' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21a8 8 0 0 0-16 0'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E") !important;
+}
+
+/* Password icon (lock) */
+input#password,
+input[name='password'],
+input[type='password'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23697586' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") !important;
+}
+
+input[type='text']:focus,
+input[type='password']:focus,
+input[type='email']:focus,
+input[type='number']:focus,
+input[type='tel']:focus,
+.pf-c-form-control:focus {
+  border-color: var(--gz-green) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16) !important;
+}
+
+input::placeholder {
+  color: #9aa4b2 !important;
+}
+
+/* Password field: keep KC's show/hide eye button aligned on the right */
+.pf-c-input-group,
+.pf-c-form__group-control .pf-c-input-group {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.pf-c-input-group input {
+  flex: 1 1 auto;
+  border-start-end-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+}
+button.pf-c-button.pf-m-control,
+#kc-form-login .pf-c-input-group > button {
+  border: 1px solid var(--gz-line) !important;
+  border-inline-start: none !important;
+  border-radius: 0 !important;
+  border-start-end-radius: var(--gz-radius) !important;
+  border-end-end-radius: var(--gz-radius) !important;
+  background: #fff !important;
+  color: var(--gz-muted) !important;
+  padding: 0 14px !important;
+}
+button.pf-c-button.pf-m-control:hover {
+  color: var(--gz-brand) !important;
+}
+
+/* ---- Primary button (orange CTA) ---- */
+input[type='submit'],
+button[type='submit'],
+.pf-c-button.pf-m-primary,
+#kc-login,
+.btn-primary {
+  background: var(--gz-orange) !important;
+  border: none !important;
+  border-radius: var(--gz-radius) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  padding: 14px 18px !important;
+  width: 100% !important;
+  margin-top: 4px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s;
+  box-shadow: 0 8px 20px rgba(255, 138, 0, 0.28) !important;
+}
+input[type='submit']:hover,
+button[type='submit']:hover,
+.pf-c-button.pf-m-primary:hover,
+#kc-login:hover,
+.btn-primary:hover {
+  background: var(--gz-orange-dark) !important;
+}
+input[type='submit']:active,
+button[type='submit']:active,
+#kc-login:active {
+  transform: translateY(1px);
+}
+
+/* Secondary / link buttons */
+.pf-c-button.pf-m-secondary,
+.btn-default {
+  background: rgba(15, 61, 46, 0.05) !important;
+  border: none !important;
+  border-radius: var(--gz-radius) !important;
+  color: var(--gz-brand) !important;
+  font-weight: 600 !important;
+  padding: 12px 18px !important;
+}
+.pf-c-button.pf-m-secondary:hover,
+.btn-default:hover {
+  background: rgba(15, 61, 46, 0.09) !important;
+}
+
+/* ---- Links ---- */
+a,
+#kc-registration a,
+#kc-form-options a,
+.login-pf-page a {
+  color: var(--gz-green-ink) !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+a:hover {
+  color: var(--gz-orange) !important;
+}
+
+/* ---- Remember-me / options row ---- */
+#kc-form-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 2px 0 14px;
+}
+#kc-form-options .checkbox {
+  color: var(--gz-muted);
+  font-size: 13px;
+  margin: 0;
+}
+#kc-form-options label {
+  color: var(--gz-muted) !important;
+  font-weight: 500 !important;
+}
+input[type='checkbox'] {
+  accent-color: var(--gz-green);
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- Alerts / errors ---- */
+.alert-error,
+.pf-c-alert.pf-m-danger,
+.pf-c-alert.pf-m-error {
+  background: #fff1f0 !important;
+  border: 1px solid #ffccc7 !important;
+  border-radius: var(--gz-radius) !important;
+  color: #b42318 !important;
+}
+.alert-success,
+.pf-c-alert.pf-m-success {
+  background: rgba(34, 197, 94, 0.1) !important;
+  border: 1px solid rgba(34, 197, 94, 0.3) !important;
+  border-radius: var(--gz-radius) !important;
+  color: var(--gz-green-ink) !important;
+}
+.alert-warning,
+.pf-c-alert.pf-m-warning {
+  background: #fff8ec !important;
+  border: 1px solid #ffe1b3 !important;
+  border-radius: var(--gz-radius) !important;
+  color: #92620a !important;
+}
+.pf-c-alert__icon {
+  color: inherit !important;
+}
+
+/* Field-level validation */
+.pf-m-error input,
+input[aria-invalid='true'],
+.has-error input {
+  border-color: #f04438 !important;
+}
+#input-error,
+.pf-c-form__helper-text.pf-m-error {
+  color: #b42318 !important;
+  font-size: 12.5px !important;
+  margin-top: 6px !important;
+}
+
+/* ---- Social / identity provider buttons ---- */
+#kc-social-providers a,
+.pf-c-button.pf-m-link.pf-m-inline {
+  border-radius: var(--gz-radius) !important;
+  border: 1px solid var(--gz-line) !important;
+  color: var(--gz-brand) !important;
+  font-weight: 600 !important;
+}
+#kc-social-providers ul {
+  gap: 10px !important;
+}
+
+/* ---- Registration "new here?" footer ---- */
+#kc-registration,
+#kc-registration-container {
+  text-align: center;
+  color: var(--gz-muted);
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+/* ---- Footer language selector ---- */
+#kc-locale {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 18px;
+}
+#kc-locale-dropdown a,
+#kc-locale a {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-weight: 500;
+}
+#kc-locale ul {
+  background: #fff !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25) !important;
+  border: none !important;
+}
+#kc-locale ul li a {
+  color: var(--gz-ink) !important;
+}
+
+/* ---- Small screens ---- */
+@media (max-width: 480px) {
+  .card-pf,
+  .login-pf-page .card-pf {
+    padding: 26px 20px !important;
+    border-radius: 20px !important;
+    margin: 0 12px;
+  }
+  #kc-header-wrapper::before {
+    width: 170px;
+    height: 40px;
+  }
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* =========================================================================
+   FreeMarker template field wrappers (.gz-field) — precise icon alignment.
+   These take over when login.ftl / register.ftl provide the markup.
+   ========================================================================= */
+.gz-field {
+  margin-bottom: 18px;
+}
+.gz-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.gz-input-icon {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  color: var(--gz-muted);
+  pointer-events: none;
+  z-index: 2;
+}
+/* When markup supplies the icon, we don't want the CSS background icon too */
+input.gz-has-icon {
+  background-image: none !important;
+  padding-inline-start: 44px !important;
+}
+.gz-input-wrap:focus-within .gz-input-icon {
+  color: var(--gz-green-ink);
+}
+.gz-pw-toggle {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  color: var(--gz-muted);
+  cursor: pointer;
+  border-radius: 10px;
+  z-index: 2;
+}
+.gz-pw-toggle:hover {
+  color: var(--gz-brand);
+  background: rgba(15, 61, 46, 0.05);
+}
+.gz-field input.gz-has-icon[type='password'],
+.gz-field input.gz-has-icon[type='text'] {
+  padding-inline-end: 46px !important;
+}
+
+/* =========================================================================
+   Right-to-left (Arabic). Keycloak sets <html dir="rtl"> for RTL locales.
+   Most rules above use logical properties and flip automatically; these
+   cover the few that can't.
+   ========================================================================= */
+[dir='rtl'] input[type='text'],
+[dir='rtl'] input[type='password'],
+[dir='rtl'] input[type='email'],
+[dir='rtl'] input[type='number'],
+[dir='rtl'] input[type='tel'],
+[dir='rtl'] .pf-c-form-control {
+  background-position: right 14px center !important;
+}
+[dir='rtl'] body,
+[dir='rtl'] .login-pf-page {
+  text-align: right;
+}
+/* Emails/usernames are usually Latin: let the typed text pick its own direction
+   (plaintext) without flipping the field itself, so icon padding stays correct. */
+[dir='rtl'] input#username,
+[dir='rtl'] input#email,
+[dir='rtl'] input[type='email'] {
+  unicode-bidi: plaintext;
+}
+[dir='rtl'] input::placeholder {
+  text-align: right;
+}
+/* Arabic script needs a little more line height */
+[dir='rtl'] #kc-page-title,
+[dir='rtl'] label,
+[dir='rtl'] .pf-c-form__label-text {
+  line-height: 1.6 !important;
+}

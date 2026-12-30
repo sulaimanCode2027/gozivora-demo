@@ -1,0 +1,208 @@
+{
+  "realm": "gozivora",
+  "users": [
+    {
+      "id": "00000000-0000-4000-a000-000000000001",
+      "username": "sara",
+      "email": "sara@example.com",
+      "firstName": "Sara",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "fr"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-gozivora",
+        "CUSTOMER"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-a000-000000000002",
+      "username": "youssef",
+      "email": "youssef@example.com",
+      "firstName": "Youssef",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "ar"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-gozivora",
+        "CUSTOMER"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-a000-000000000011",
+      "username": "rider1",
+      "email": "rider1@example.com",
+      "firstName": "Rider1",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "fr"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-gozivora",
+        "RIDER"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-a000-000000000012",
+      "username": "rider2",
+      "email": "rider2@example.com",
+      "firstName": "Rider2",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "ar"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-gozivora",
+        "RIDER"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-a000-000000000021",
+      "username": "pizza",
+      "email": "pizza@example.com",
+      "firstName": "Pizza",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "ar"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-gozivora",
+        "SELLER"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-a000-000000000022",
+      "username": "grocer",
+      "email": "grocer@example.com",
+      "firstName": "Grocer",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "es"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-gozivora",
+        "SELLER"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-a000-000000000031",
+      "username": "admin1",
+      "email": "admin1@example.com",
+      "firstName": "Admin1",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-gozivora",
+        "ADMIN"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-a000-000000000032",
+      "username": "ops-ma",
+      "email": "ops-ma@example.com",
+      "firstName": "OpsMorocco",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "fr"
+        ],
+        "countries": [
+          "MA"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-gozivora",
+        "COUNTRY_ADMIN"
+      ]
+    }
+  ]
+}
