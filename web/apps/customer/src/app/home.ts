@@ -10,6 +10,7 @@ import { catchError, of } from 'rxjs';
     <gz-shell>
       <a menu routerLink="/orders">My orders</a>
       <h1>Order from stores near you</h1>
+      <h1>Order from your favourite stores</h1>
       <p class="muted">Choose something, enter your address and follow the rider live.</p>
       @if (stores.value(); as list) {
         <div class="grid">
